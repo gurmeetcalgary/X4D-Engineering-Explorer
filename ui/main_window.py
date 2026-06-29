@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
 
 from core.paths import APP_NAME, get_app_folder
 from core.settings import load_settings, save_settings
-from core.project_store import list_projects, load_project, save_project, create_project, delete_project, rename_project
+from core.client_store import list_clients, load_client, save_client, create_client, delete_client, rename_client, list_projects, load_project, save_project, create_project, delete_project, rename_project
 from core.snapshots import save_snapshot_if_changed
 from explorer.file_types import (
     load_file_extensions,
@@ -272,11 +272,13 @@ class X4DEngineeringExplorer(QMainWindow):
         self.flattened_extensions = flatten_extension_definitions(self.extension_definitions)
 
         self.settings = load_settings()
+        self.current_client = self.settings.get("last_client", "Default Client")
         self.current_project = self.settings.get("last_project", "Default Project")
-        self.project_data = ensure_default_naming_data(load_project(self.current_project))
+        self.client_data = load_client(self.current_client)
+        self.project_data = ensure_default_naming_data(load_project(self.current_client, self.current_project))
         self.search_locations = self.settings.get("search_locations", [])
         self.folder_sets = self.project_data.get("repositories", {})
-        self.saved_searches = self.project_data.get("saved_searches", {})
+        self.saved_searches = self.folder_sets
 
         self.stop_scan = False
         self.scan_thread = None
@@ -402,8 +404,8 @@ class X4DEngineeringExplorer(QMainWindow):
         snapshot_action.triggered.connect(self.open_snapshot_store)
         tools_menu.addAction(snapshot_action)
 
-        projects_folder_action = QAction("Open Projects Folder", self)
-        projects_folder_action.triggered.connect(self.open_projects_folder)
+        projects_folder_action = QAction("Open Clients Folder", self)
+        projects_folder_action.triggered.connect(self.open_clients_folder)
         tools_menu.addAction(projects_folder_action)
 
         self.menuBar().addMenu("Help")
@@ -415,23 +417,38 @@ class X4DEngineeringExplorer(QMainWindow):
         layout.setSpacing(6)
 
         project_row = QHBoxLayout()
-        project_row.addWidget(QLabel("Project:"))
+        project_row.addWidget(QLabel("Client:"))
 
-        self.project_combo = QComboBox()
-        self.project_combo.setMinimumWidth(360)
-        self.project_combo.currentTextChanged.connect(self.on_project_changed)
-        project_row.addWidget(self.project_combo, stretch=1)
+        self.client_combo = QComboBox()
+        self.client_combo.setMinimumWidth(360)
+        self.client_combo.currentTextChanged.connect(self.on_client_changed)
+        project_row.addWidget(self.client_combo, stretch=1)
 
-        project_row.addWidget(self.make_icon_button("New Project", self.new_project, "add_folder.svg"))
-        project_row.addWidget(self.make_icon_button("Save Project", self.save_current_project_data, "save.svg"))
-        project_row.addWidget(self.make_icon_button("Rename Project", self.rename_current_project, "rename.svg"))
-        project_row.addWidget(self.make_icon_button("Delete Project", self.delete_current_project, "delete.svg"))
+        project_row.addWidget(self.make_icon_button("New Client", self.new_client, "add_folder.svg"))
+        project_row.addWidget(self.make_icon_button("Save Client", self.save_current_client_data, "save.svg"))
+        project_row.addWidget(self.make_icon_button("Rename Client", self.rename_current_client, "rename.svg"))
+        project_row.addWidget(self.make_icon_button("Delete Client", self.delete_current_client, "delete.svg"))
         project_row.addWidget(QPushButton("Naming Rules", clicked=self.open_naming_rules_placeholder))
 
         layout.addLayout(project_row)
 
+        x4d_project_row = QHBoxLayout()
+        x4d_project_row.addWidget(QLabel("Project:"))
+
+        self.project_combo = QComboBox()
+        self.project_combo.setMinimumWidth(460)
+        self.project_combo.currentTextChanged.connect(self.on_project_changed)
+        x4d_project_row.addWidget(self.project_combo, stretch=1)
+
+        x4d_project_row.addWidget(self.make_icon_button("New Project", self.new_project, "add_folder.svg"))
+        x4d_project_row.addWidget(self.make_icon_button("Save Project", self.save_current_project_data, "save.svg"))
+        x4d_project_row.addWidget(self.make_icon_button("Rename Project", self.rename_current_project, "rename.svg"))
+        x4d_project_row.addWidget(self.make_icon_button("Delete Project", self.delete_current_project, "delete.svg"))
+
+        layout.addLayout(x4d_project_row)
+
         folder_row = QHBoxLayout()
-        folder_row.addWidget(QLabel("Repository:"))
+        folder_row.addWidget(QLabel("Project Folders:"))
 
         self.folder_set_combo = QComboBox()
         self.folder_set_combo.setMinimumWidth(460)
@@ -504,7 +521,7 @@ class X4DEngineeringExplorer(QMainWindow):
         layout.setSpacing(6)
 
         saved_row = QHBoxLayout()
-        saved_label = QLabel("SAVED SEARCH:")
+        saved_label = QLabel("REPOSITORY / SEARCH:")
         saved_label.setStyleSheet("font-weight: bold;")
         saved_row.addWidget(saved_label)
 
@@ -738,6 +755,20 @@ class X4DEngineeringExplorer(QMainWindow):
     def on_project_changed(self, project_name):
         if self.loading_settings or not project_name or project_name == getattr(self, "current_project", ""):
             return
+
+        if hasattr(self, "naming_rules_windows") and self.naming_rules_windows:
+            QMessageBox.information(
+                self,
+                "Naming Rules Open",
+                "Please close the Naming Rules window before changing the Project.\n\n"
+                "You can still change Repository and Saved Search while Naming Rules is open."
+            )
+            self.project_combo.blockSignals(True)
+            idx = self.project_combo.findText(getattr(self, "current_project", ""))
+            if idx >= 0:
+                self.project_combo.setCurrentIndex(idx)
+            self.project_combo.blockSignals(False)
+            return
         self.save_current_project_data()
         self.current_project = project_name
         self.project_data = ensure_default_naming_data(load_project(project_name))
@@ -798,6 +829,7 @@ class X4DEngineeringExplorer(QMainWindow):
         self.folder_sets = self.project_data.get("repositories", {})
         self.saved_searches = self.project_data.get("saved_searches", {})
         self.search_locations = []
+        self.refresh_client_combo()
         self.refresh_project_combo()
         self.refresh_folder_set_combo()
         self.refresh_saved_search_combo()
@@ -872,7 +904,7 @@ class X4DEngineeringExplorer(QMainWindow):
         if QMessageBox.question(self, "Delete Project", f"Delete project '{name}' and all project settings?") == QMessageBox.Yes:
             delete_project(name)
             self.current_project = "Default Project"
-            self.project_data = ensure_default_naming_data(load_project(self.current_project))
+            self.project_data = ensure_default_naming_data(load_project(self.current_client, self.current_project))
             self.folder_sets = self.project_data.get("repositories", {})
             self.saved_searches = self.project_data.get("saved_searches", {})
             self.search_locations = []
@@ -884,13 +916,269 @@ class X4DEngineeringExplorer(QMainWindow):
 
     def open_naming_rules_placeholder(self):
         self.project_data = ensure_default_naming_data(self.project_data)
-        dialog = NamingRulesWindow(self.current_project, self.project_data, self)
-        if dialog.exec():
-            self.project_data = dialog.project_data
-            self.project_dirty = True
-            self.save_current_project_data()
-            self.status.showMessage("Naming rules saved.")
 
+        # Keep Naming Rules Manager non-modal so the main Explorer window remains usable.
+        dialog = NamingRulesWindow(f'{self.current_client} > {self.current_project}', self.project_data, self)
+        dialog.setModal(False)
+        dialog.setWindowModality(Qt.NonModal)
+
+        if not hasattr(self, "naming_rules_windows"):
+            self.naming_rules_windows = []
+
+        self.naming_rules_windows.append(dialog)
+
+        def on_finished(result):
+            if result == QDialog.Accepted:
+                self.project_data = dialog.project_data
+                self.project_dirty = True
+                self.save_current_project_data()
+                self.status.showMessage("Naming rules saved.")
+            try:
+                self.naming_rules_windows.remove(dialog)
+            except ValueError:
+                pass
+
+        dialog.finished.connect(on_finished)
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+
+
+
+
+
+    # ---------- Client / Project Hierarchy ----------
+
+    def refresh_client_combo(self):
+        if not hasattr(self, "client_combo"):
+            return
+        current = getattr(self, "current_client", "") or self.settings.get("last_client", "Default Client")
+        clients = list_clients()
+        if current not in clients:
+            current = "Default Client"
+        self.client_combo.blockSignals(True)
+        self.client_combo.clear()
+        self.client_combo.addItems(clients)
+        idx = self.client_combo.findText(current)
+        if idx >= 0:
+            self.client_combo.setCurrentIndex(idx)
+        self.client_combo.blockSignals(False)
+        self.current_client = current
+
+    def refresh_project_combo(self):
+        if not hasattr(self, "project_combo"):
+            return
+        current = getattr(self, "current_project", "") or self.settings.get("last_project", "Default Project")
+        projects = list_projects(getattr(self, "current_client", "Default Client"))
+        if not projects:
+            create_project(self.current_client, "Default Project")
+            projects = list_projects(self.current_client)
+        if current not in projects:
+            current = projects[0]
+        self.project_combo.blockSignals(True)
+        self.project_combo.clear()
+        self.project_combo.addItems(projects)
+        idx = self.project_combo.findText(current)
+        if idx >= 0:
+            self.project_combo.setCurrentIndex(idx)
+        self.project_combo.blockSignals(False)
+        self.current_project = current
+
+    def on_client_changed(self, client_name):
+        if self.loading_settings or not client_name or client_name == getattr(self, "current_client", ""):
+            return
+        if hasattr(self, "naming_rules_windows") and self.naming_rules_windows:
+            QMessageBox.information(self, "Naming Rules Open", "Please close Naming Rules before changing Client.")
+            self.refresh_client_combo()
+            return
+        self.save_current_project_data()
+        self.current_client = client_name
+        self.client_data = load_client(client_name)
+        self.refresh_project_combo()
+        self.project_data = ensure_default_naming_data(load_project(self.current_client, self.current_project))
+        self.folder_sets = self.project_data.get("repositories", {})
+        self.saved_searches = self.folder_sets
+        self.search_locations = []
+        self.refresh_folder_set_combo()
+        self.refresh_saved_search_combo()
+        self.refresh_location_list()
+        self.settings["last_client"] = self.current_client
+        self.settings["last_project"] = self.current_project
+        save_settings(self.settings)
+        self.update_window_context_title()
+        self.status.showMessage(f"Client loaded: {self.current_client}")
+
+    def on_project_changed(self, project_name):
+        if self.loading_settings or not project_name or project_name == getattr(self, "current_project", ""):
+            return
+        if hasattr(self, "naming_rules_windows") and self.naming_rules_windows:
+            QMessageBox.information(self, "Naming Rules Open", "Please close Naming Rules before changing Project.")
+            self.refresh_project_combo()
+            return
+        self.save_current_project_data()
+        self.current_project = project_name
+        self.project_data = ensure_default_naming_data(load_project(self.current_client, project_name))
+        self.folder_sets = self.project_data.get("repositories", {})
+        self.saved_searches = self.folder_sets
+        self.search_locations = []
+        self.refresh_folder_set_combo()
+        self.refresh_saved_search_combo()
+        self.refresh_location_list()
+        self.settings["last_project"] = self.current_project
+        save_settings(self.settings)
+        self.update_window_context_title()
+        self.status.showMessage(f"Project loaded: {self.current_project}")
+
+    def save_current_client_data(self):
+        self.current_client = self.client_combo.currentText().strip() if hasattr(self, "client_combo") and self.client_combo.currentText().strip() else self.current_client
+        self.client_data = load_client(self.current_client)
+        save_client(self.current_client, self.client_data)
+        self.settings["last_client"] = self.current_client
+        save_settings(self.settings)
+        self.status.showMessage(f"Client saved: {self.current_client}")
+
+    def save_current_project_data(self):
+        if not hasattr(self, "current_project"):
+            return
+        if hasattr(self, "project_combo") and self.project_combo.currentText().strip():
+            self.current_project = self.project_combo.currentText().strip()
+        if hasattr(self, "client_combo") and self.client_combo.currentText().strip():
+            self.current_client = self.client_combo.currentText().strip()
+        self.project_data["repositories"] = self.folder_sets
+        self.project_data.setdefault("project_info", {})
+        self.project_data["project_info"]["client"] = self.current_client
+        self.project_data["project_info"]["name"] = self.current_project
+        save_project(self.current_client, self.current_project, self.project_data)
+        self.settings["last_client"] = self.current_client
+        self.settings["last_project"] = self.current_project
+        self.settings["last_folder_set"] = self.folder_set_combo.currentText() if hasattr(self, "folder_set_combo") else ""
+        self.settings["last_saved_search"] = self.saved_search_combo.currentText() if hasattr(self, "saved_search_combo") else ""
+        save_settings(self.settings)
+        self.project_dirty = False
+        self.repository_dirty = False
+        self.update_window_context_title()
+        self.status.showMessage(f"Project saved: {self.current_project}")
+
+    def new_client(self):
+        name, ok = QInputDialog.getText(self, "New Client", "Enter client name:")
+        if not ok or not name.strip():
+            return
+        name = name.strip()
+        create_client(name)
+        self.current_client = name
+        self.current_project = "Default Project"
+        self.client_data = load_client(name)
+        self.project_data = ensure_default_naming_data(load_project(name, self.current_project))
+        self.folder_sets = self.project_data.get("repositories", {})
+        self.saved_searches = self.folder_sets
+        self.search_locations = []
+        self.refresh_client_combo()
+        self.refresh_client_combo()
+        self.refresh_project_combo()
+        self.refresh_folder_set_combo()
+        self.refresh_saved_search_combo()
+        self.refresh_location_list()
+        self.save_current_project_data()
+
+    def rename_current_client(self):
+        current = self.client_combo.currentText().strip()
+        new, ok = QInputDialog.getText(self, "Rename Client", "Client name:", text=current)
+        if not ok or not new.strip():
+            return
+        new = new.strip()
+        if new != current and new in list_clients():
+            QMessageBox.warning(self, "Duplicate Client", f"A client named '{new}' already exists.")
+            return
+        self.save_current_project_data()
+        try:
+            rename_client(current, new)
+        except Exception as exc:
+            QMessageBox.warning(self, "Rename Client Failed", str(exc))
+            return
+        self.current_client = new
+        self.refresh_client_combo()
+        self.refresh_project_combo()
+        self.save_current_project_data()
+
+    def delete_current_client(self):
+        name = self.client_combo.currentText().strip()
+        if not name or name == "Default Client":
+            QMessageBox.information(self, "Delete Client", "Default Client cannot be deleted.")
+            return
+        if QMessageBox.question(self, "Delete Client", f"Delete client '{name}' and all projects?") == QMessageBox.Yes:
+            delete_client(name)
+            self.current_client = "Default Client"
+            self.current_project = "Default Project"
+            self.refresh_client_combo()
+            self.refresh_project_combo()
+            self.project_data = ensure_default_naming_data(load_project(self.current_client, self.current_project))
+            self.folder_sets = self.project_data.get("repositories", {})
+            self.saved_searches = self.folder_sets
+            self.refresh_folder_set_combo()
+            self.refresh_saved_search_combo()
+            self.refresh_location_list()
+            self.save_current_project_data()
+
+    def new_project(self):
+        name, ok = QInputDialog.getText(self, "New Project", "Enter project name:")
+        if not ok or not name.strip():
+            return
+        name = name.strip()
+        create_project(self.current_client, name)
+        self.current_project = name
+        self.project_data = ensure_default_naming_data(load_project(self.current_client, name))
+        self.folder_sets = self.project_data.get("repositories", {})
+        self.saved_searches = self.folder_sets
+        self.search_locations = []
+        self.refresh_client_combo()
+        self.refresh_project_combo()
+        self.refresh_folder_set_combo()
+        self.refresh_saved_search_combo()
+        self.refresh_location_list()
+        self.save_current_project_data()
+
+    def rename_current_project(self):
+        current = self.project_combo.currentText().strip()
+        new, ok = QInputDialog.getText(self, "Rename Project", "Project name:", text=current)
+        if not ok or not new.strip():
+            return
+        new = new.strip()
+        if new != current and new in list_projects(self.current_client):
+            QMessageBox.warning(self, "Duplicate Project", f"A project named '{new}' already exists.")
+            return
+        self.save_current_project_data()
+        try:
+            rename_project(self.current_client, current, new)
+        except Exception as exc:
+            QMessageBox.warning(self, "Rename Project Failed", str(exc))
+            return
+        self.current_project = new
+        self.project_data = ensure_default_naming_data(load_project(self.current_client, new))
+        self.folder_sets = self.project_data.get("repositories", {})
+        self.saved_searches = self.folder_sets
+        self.refresh_client_combo()
+        self.refresh_project_combo()
+        self.refresh_folder_set_combo()
+        self.refresh_saved_search_combo()
+        self.refresh_location_list()
+        self.save_current_project_data()
+
+    def delete_current_project(self):
+        name = self.project_combo.currentText().strip()
+        if not name or name == "Default Project":
+            QMessageBox.information(self, "Delete Project", "Default Project cannot be deleted.")
+            return
+        if QMessageBox.question(self, "Delete Project", f"Delete project '{name}'?") == QMessageBox.Yes:
+            delete_project(self.current_client, name)
+            self.refresh_project_combo()
+            self.current_project = self.project_combo.currentText() or "Default Project"
+            self.project_data = ensure_default_naming_data(load_project(self.current_client, self.current_project))
+            self.folder_sets = self.project_data.get("repositories", {})
+            self.saved_searches = self.folder_sets
+            self.refresh_folder_set_combo()
+            self.refresh_saved_search_combo()
+            self.refresh_location_list()
+            self.save_current_project_data()
 
 
     # ---------- Extension / Preset Selection ----------
@@ -1646,6 +1934,7 @@ class X4DEngineeringExplorer(QMainWindow):
                     total_size_mb=getattr(container, "total_size_mb", 0),
                     folders_count=len(getattr(container, "unique_folders", [])),
                     project_name=getattr(self, "current_project", ""),
+                    client_name=getattr(self, "current_client", ""),
                 )
 
                 if hasattr(container, "status_label"):
@@ -2022,13 +2311,13 @@ class X4DEngineeringExplorer(QMainWindow):
     # ---------- File Actions ----------
 
 
-    def open_projects_folder(self):
-        from core.project_store import projects_root
-        os.startfile(projects_root())
+    def open_clients_folder(self):
+        from core.client_store import clients_root
+        os.startfile(clients_root())
 
     def open_snapshot_store(self):
         from core.snapshots import get_snapshot_path
-        snapshot_path = get_snapshot_path(getattr(self, "current_project", ""))
+        snapshot_path = get_snapshot_path(getattr(self, "current_project", ""), getattr(self, "current_client", ""))
         if not os.path.exists(snapshot_path):
             QMessageBox.information(self, "Snapshots", "No snapshot store has been created yet.")
             return

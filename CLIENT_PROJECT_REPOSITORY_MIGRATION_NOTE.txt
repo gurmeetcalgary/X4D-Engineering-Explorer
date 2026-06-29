@@ -1,0 +1,13 @@
+Hierarchy updated:
+
+Old naming:
+  Project -> Client
+  Repository/Folder Set -> Project context
+  Saved Search -> Repository/Search Profile
+
+New storage:
+  clients/<Client>/client.json
+  clients/<Client>/projects/<Project>/project.json
+
+A one-time migration copies old projects/<Project>/project.json into
+clients/Default Client/projects/<Project>/project.json without deleting old data.

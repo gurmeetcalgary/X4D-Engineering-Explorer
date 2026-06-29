@@ -1,15 +1,15 @@
 import hashlib, json, os
 from datetime import datetime
 from core.paths import get_app_folder
-from core.project_store import project_folder
+from core.client_store import project_folder
 
-def get_snapshot_path(project_name=""):
-    if project_name:
-        return os.path.join(project_folder(project_name), "scan_snapshots.json")
+def get_snapshot_path(project_name="", client_name=""):
+    if project_name and client_name:
+        return os.path.join(project_folder(client_name, project_name), "scan_snapshots.json")
     return os.path.join(get_app_folder(), "scan_snapshots.json")
 
-def load_snapshot_store(project_name=""):
-    path = get_snapshot_path(project_name)
+def load_snapshot_store(project_name="", client_name=""):
+    path = get_snapshot_path(project_name, client_name)
     if not os.path.exists(path):
         return {"snapshots": {}}
     try:
@@ -20,11 +20,11 @@ def load_snapshot_store(project_name=""):
     except Exception:
         return {"snapshots": {}}
 
-def save_snapshot_store(data, project_name=""):
-    with open(get_snapshot_path(project_name), "w", encoding="utf-8") as f:
+def save_snapshot_store(data, project_name="", client_name=""):
+    with open(get_snapshot_path(project_name, client_name), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
 
-def make_scan_key(repository_name, saved_search_name):
+def make_scan_key(repository_name, saved_search_name=""):
     raw = f"{repository_name or 'Manual Repository'}::{saved_search_name or 'Manual Search'}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
@@ -39,16 +39,18 @@ def make_fingerprint(file_rows):
         ]))
     return hashlib.sha256("\\n".join(sorted(lines)).encode("utf-8", errors="ignore")).hexdigest()
 
-def save_snapshot_if_changed(folder_set_name, saved_search_name, file_rows, total_size_mb, folders_count, project_name=""):
+def save_snapshot_if_changed(folder_set_name, saved_search_name, file_rows, total_size_mb, folders_count, project_name="", client_name=""):
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    store = load_snapshot_store(project_name)
+    store = load_snapshot_store(project_name, client_name)
     key = make_scan_key(folder_set_name, saved_search_name)
     fingerprint = make_fingerprint(file_rows)
     entry = store.setdefault("snapshots", {}).setdefault(key, {
-        "project": project_name, "repository": folder_set_name, "saved_search": saved_search_name,
+        "client": client_name, "project": project_name, "repository": folder_set_name,
+        "saved_search": saved_search_name,
         "latest_fingerprint": "", "snapshot_count": 0, "checked_count": 0,
         "last_checked": "", "last_changed": "", "history": []
     })
+    entry["client"] = client_name
     entry["project"] = project_name
     entry["repository"] = folder_set_name
     entry["saved_search"] = saved_search_name
@@ -70,5 +72,5 @@ def save_snapshot_if_changed(folder_set_name, saved_search_name, file_rows, tota
         entry.setdefault("history", []).append(rec)
     else:
         rec = entry.setdefault("history", [])[-1] if entry.get("history") else {"created_at": now}
-    save_snapshot_store(store, project_name)
+    save_snapshot_store(store, project_name, client_name)
     return changed, rec

@@ -36,7 +36,13 @@ class NamingRulesWindow(QDialog):
         self.setWindowTitle(f"Naming Rules Manager - X4D Engineering Explorer - {project_name}")
         self.resize(1550, 950)
         self.setMinimumSize(1100, 700)
-        self.setWindowFlags(self.windowFlags() | Qt.WindowMaximizeButtonHint | Qt.WindowMinimizeButtonHint)
+        self.setWindowModality(Qt.NonModal)
+        self.setWindowFlags(
+            self.windowFlags()
+            | Qt.Window
+            | Qt.WindowMaximizeButtonHint
+            | Qt.WindowMinimizeButtonHint
+        )
 
         self.project_name = project_name
         self.project_data = ensure_default_naming_data(project_data)
@@ -53,7 +59,7 @@ class NamingRulesWindow(QDialog):
         main_layout = QVBoxLayout(self)
 
         project_row = QHBoxLayout()
-        project_label = QLabel("Project:")
+        project_label = QLabel("Client > Project:")
         project_label.setStyleSheet("font-weight: bold; color: #0d5fb8;")
         project_row.addWidget(project_label)
         project_name_label = QLabel(self.project_name)
@@ -61,7 +67,7 @@ class NamingRulesWindow(QDialog):
         project_row.addWidget(project_name_label)
         project_row.addStretch(1)
 
-        help_label = QLabel("Naming rules are project-level and apply to all repositories and saved searches in this project.")
+        help_label = QLabel("Naming rules are project-level and apply to all repositories/search profiles inside this project.")
         help_label.setStyleSheet("color: #555;")
         project_row.addWidget(help_label)
         main_layout.addLayout(project_row)
@@ -680,8 +686,8 @@ class NamingRulesWindow(QDialog):
 
     def open_project_folder(self):
         parent = self.parent()
-        if parent and hasattr(parent, "open_projects_folder"):
-            parent.open_projects_folder()
+        if parent and hasattr(parent, "open_clients_folder"):
+            parent.open_clients_folder()
 
     def apply_changes(self):
         self.save_form_to_current_rule()
