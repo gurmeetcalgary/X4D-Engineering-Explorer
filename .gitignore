@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.bak
+*.tmp
+*.xlsx
+*.zip
+dist/
+build/
+.venv/
+release/
+PreviewCache/
+Reports/
+.idea/
+.vscode/settings.local.json

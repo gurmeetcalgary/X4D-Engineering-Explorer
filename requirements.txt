@@ -1,0 +1,7 @@
+customtkinter
+openpyxl
+pillow
+pymupdf
+ezdxf
+matplotlib
+pyinstaller
