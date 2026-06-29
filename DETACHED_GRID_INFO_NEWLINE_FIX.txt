@@ -1,0 +1,1 @@
+Fixes detached grid selected file information showing literal \n instead of line breaks.

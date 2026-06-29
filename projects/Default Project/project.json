@@ -1,0 +1,28 @@
+{
+    "project_info": {
+        "name": "Default Project",
+        "project_number": "",
+        "client": "",
+        "description": "",
+        "created_at": "2026-06-29 09:40:26",
+        "updated_at": "2026-06-29 09:40:26"
+    },
+    "repositories": {},
+    "saved_searches": {},
+    "naming_rules": [],
+    "variables": {
+        "Disciplines": {},
+        "DocumentTypes": {},
+        "RevisionTypes": {},
+        "RevisionNumberToType": {},
+        "Areas": {},
+        "Units": {},
+        "Systems": {}
+    },
+    "metadata_overrides": {
+        "file_overrides": {},
+        "document_overrides": {},
+        "pattern_overrides": {}
+    },
+    "snapshots": {}
+}

@@ -1,0 +1,90 @@
+{
+    "project_info": {
+        "name": "WoodPLC",
+        "project_number": "",
+        "client": "",
+        "description": "",
+        "created_at": "2026-06-29 10:10:36",
+        "updated_at": "2026-06-29 10:50:09"
+    },
+    "repositories": {
+        "ICP": {
+            "locations": [
+                "P:/Projects/WoodPLC/ICP/X4D_load_files_ALL"
+            ],
+            "filters": {
+                "preset": "Engineering Documents",
+                "selected_extensions": [
+                    "DWG",
+                    "DXF",
+                    "PDF",
+                    "DOC",
+                    "DOCX",
+                    "XLS",
+                    "XLSX",
+                    "XLSM",
+                    "PPT",
+                    "PPTX"
+                ],
+                "custom_extensions": ""
+            }
+        },
+        "MOSC": {
+            "locations": [
+                "P:/Projects/WoodPLC/MOSC/From_WoodPLC"
+            ],
+            "filters": {
+                "preset": "Engineering Documents",
+                "selected_extensions": [
+                    "DWG",
+                    "DXF",
+                    "PDF",
+                    "DOC",
+                    "DOCX",
+                    "XLS",
+                    "XLSX",
+                    "XLSM",
+                    "PPT",
+                    "PPTX"
+                ],
+                "custom_extensions": ""
+            }
+        }
+    },
+    "saved_searches": {
+        "default": {
+            "filters": {
+                "preset": "Engineering Documents",
+                "selected_extensions": [
+                    "DWG",
+                    "DXF",
+                    "PDF",
+                    "DOC",
+                    "DOCX",
+                    "XLS",
+                    "XLSX",
+                    "XLSM",
+                    "PPT",
+                    "PPTX"
+                ],
+                "custom_extensions": ""
+            }
+        }
+    },
+    "naming_rules": [],
+    "variables": {
+        "Disciplines": {},
+        "DocumentTypes": {},
+        "RevisionTypes": {},
+        "RevisionNumberToType": {},
+        "Areas": {},
+        "Units": {},
+        "Systems": {}
+    },
+    "metadata_overrides": {
+        "file_overrides": {},
+        "document_overrides": {},
+        "pattern_overrides": {}
+    },
+    "snapshots": {}
+}

@@ -1,0 +1,93 @@
+{
+    "folder_sets": {
+        "WoodPLC-ICP": {
+            "locations": [
+                "P:/Projects/WoodPLC/ICP/X4D_load_files_ALL/Vision_exports"
+            ],
+            "filters": {
+                "preset": "Engineering Documents",
+                "selected_extensions": [
+                    "DWG",
+                    "DXF",
+                    "PDF",
+                    "DOC",
+                    "DOCX",
+                    "XLS",
+                    "XLSX",
+                    "XLSM",
+                    "PPT",
+                    "PPTX"
+                ],
+                "custom_extensions": ""
+            }
+        },
+        "Pictures": {
+            "locations": [
+                "H:/Pictures"
+            ],
+            "filters": {
+                "preset": "Media",
+                "selected_extensions": [
+                    "JPG",
+                    "PNG",
+                    "TIFF",
+                    "SVG",
+                    "MP4",
+                    "MOV",
+                    "AVI"
+                ],
+                "custom_extensions": ""
+            }
+        },
+        "WoodPLC-MOSC": {
+            "locations": [
+                "P:/Projects/WoodPLC/MOSC/From_WoodPLC"
+            ],
+            "filters": {
+                "preset": "Engineering Documents",
+                "selected_extensions": [
+                    "DWG",
+                    "DXF",
+                    "PDF",
+                    "DOC",
+                    "DOCX",
+                    "XLS",
+                    "XLSX",
+                    "XLSM",
+                    "PPT",
+                    "PPTX"
+                ],
+                "custom_extensions": ""
+            }
+        }
+    },
+    "saved_searches": {},
+    "search_locations": [
+        "P:/Projects/WoodPLC/MOSC/From_WoodPLC"
+    ],
+    "last_folder_set": "ICP",
+    "last_saved_search": "default",
+    "filters": {
+        "preset": "Engineering Documents",
+        "selected_extensions": [
+            "DWG",
+            "DXF",
+            "PDF",
+            "DOC",
+            "DOCX",
+            "XLS",
+            "XLSX",
+            "XLSM",
+            "PPT",
+            "PPTX"
+        ],
+        "custom_extensions": "",
+        "search_subfolders": true
+    },
+    "preview": {
+        "enable_dwg_conversion": true,
+        "use_temp_cache": true
+    },
+    "theme": "System",
+    "last_project": "WoodPLC"
+}

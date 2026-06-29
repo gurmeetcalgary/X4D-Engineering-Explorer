@@ -1,14 +1,9 @@
 import os
 from datetime import datetime
-from typing import Dict, Iterable, List, Tuple
 
-FileRow = Tuple[str, str, str, str, str, float, str]
+def scan_locations(search_locations, selected_extensions, stop_callback=None, progress_callback=None):
+    count = 0
 
-def scan_locations(
-    search_locations: Iterable[str],
-    selected_extensions: Dict[str, str],
-    stop_callback=None
-) -> Iterable[FileRow]:
     for search_location in search_locations:
         if stop_callback and stop_callback():
             return
@@ -38,6 +33,10 @@ def scan_locations(
                 except Exception:
                     size_mb = 0
                     modified = "Unavailable"
+
+                count += 1
+                if progress_callback and count % 100 == 0:
+                    progress_callback(count)
 
                 yield (
                     search_location,

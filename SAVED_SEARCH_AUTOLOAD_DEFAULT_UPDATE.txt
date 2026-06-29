@@ -1,0 +1,5 @@
+Saved Search dropdown now auto-loads selected search.
+Added New Saved Search button.
+Save icon saves selected saved search.
+Rename icon renames/updates saved search.
+First scan automatically creates Default Search if no saved search exists in the project.

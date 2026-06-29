@@ -1,0 +1,90 @@
+{
+    "None": [],
+    "Engineering Documents": [
+        "DWG",
+        "DXF",
+        "PDF",
+        "DOC",
+        "DOCX",
+        "XLS",
+        "XLSX",
+        "XLSM",
+        "PPT",
+        "PPTX"
+    ],
+    "Engineering Drawings": [
+        "DWG",
+        "DXF"
+    ],
+    "Engineering Models": [
+        "DGN",
+        "NWD",
+        "NWC",
+        "RVT",
+        "RFA",
+        "IFC",
+        "STEP",
+        "IGES",
+        "PCF",
+        "RVM"
+    ],
+    "Engineering Package": [
+        "DWG",
+        "DXF",
+        "PDF",
+        "DOCX",
+        "XLSX",
+        "PPTX",
+        "NWD",
+        "NWC",
+        "IFC"
+    ],
+    "Digital Twin": [
+        "DWG",
+        "DXF",
+        "PDF",
+        "DOCX",
+        "XLSX",
+        "CSV",
+        "XML",
+        "JSON",
+        "NWD",
+        "NWC",
+        "IFC",
+        "MDB",
+        "ACCDB",
+        "DB",
+        "SQLITE"
+    ],
+    "Office Package": [
+        "DOC",
+        "DOCX",
+        "XLS",
+        "XLSX",
+        "XLSM",
+        "PPT",
+        "PPTX",
+        "MSG",
+        "EML"
+    ],
+    "Media": [
+        "JPG",
+        "PNG",
+        "TIFF",
+        "SVG",
+        "MP4",
+        "MOV",
+        "AVI"
+    ],
+    "Data Files": [
+        "TXT",
+        "CSV",
+        "LOG",
+        "XML",
+        "JSON",
+        "YAML",
+        "INI"
+    ],
+    "Everything": "__ALL__",
+    "Custom": []
+}

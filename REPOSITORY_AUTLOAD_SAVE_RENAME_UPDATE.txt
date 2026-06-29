@@ -1,0 +1,5 @@
+Repository dropdown now auto-loads repositories.
+Load Repository button removed.
+Save Repository now saves the selected repository only.
+Rename Repository uses a rename/pencil icon.
+Saved Search update/rename also uses rename icon.

@@ -1,0 +1,1 @@
+Fixes project saving, adds New Repository button, tracks dirty state, and prompts to save Project/Repository changes on app close.

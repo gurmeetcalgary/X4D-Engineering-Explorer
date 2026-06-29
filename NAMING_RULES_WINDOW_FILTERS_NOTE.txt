@@ -1,0 +1,2 @@
+Fixes Naming Rules Manager window maximize, adjustable preview columns, preview filters, and adds Use Current Grid.
+Preview source clarification: it does not automatically show all project documents; it uses Sample Files, Loaded Files, or Current Main Grid.

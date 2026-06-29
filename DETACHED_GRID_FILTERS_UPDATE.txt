@@ -1,0 +1,2 @@
+Removed Max Grid button because Detach Grid is preferred.
+Detached Grid window now has its own Excel-like editable dropdown filters aligned with the grid columns.

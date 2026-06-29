@@ -1,0 +1,264 @@
+{
+    "Engineering": {
+        "DWG": [
+            ".dwg"
+        ],
+        "DXF": [
+            ".dxf"
+        ],
+        "DGN": [
+            ".dgn"
+        ],
+        "NWD": [
+            ".nwd"
+        ],
+        "NWC": [
+            ".nwc"
+        ],
+        "RVT": [
+            ".rvt"
+        ],
+        "RFA": [
+            ".rfa"
+        ],
+        "IFC": [
+            ".ifc"
+        ],
+        "STEP": [
+            ".step",
+            ".stp"
+        ],
+        "IGES": [
+            ".iges",
+            ".igs"
+        ],
+        "PCF": [
+            ".pcf"
+        ],
+        "RVM": [
+            ".rvm"
+        ]
+    },
+    "Documents": {
+        "PDF": [
+            ".pdf"
+        ],
+        "DOC": [
+            ".doc"
+        ],
+        "DOCX": [
+            ".docx"
+        ],
+        "XLS": [
+            ".xls"
+        ],
+        "XLSX": [
+            ".xlsx"
+        ],
+        "XLSM": [
+            ".xlsm"
+        ],
+        "PPT": [
+            ".ppt"
+        ],
+        "PPTX": [
+            ".pptx"
+        ],
+        "MSG": [
+            ".msg"
+        ],
+        "EML": [
+            ".eml"
+        ],
+        "ONE": [
+            ".one"
+        ]
+    },
+    "Images": {
+        "JPG": [
+            ".jpg",
+            ".jpeg"
+        ],
+        "PNG": [
+            ".png"
+        ],
+        "TIFF": [
+            ".tif",
+            ".tiff"
+        ],
+        "BMP": [
+            ".bmp"
+        ],
+        "GIF": [
+            ".gif"
+        ],
+        "WEBP": [
+            ".webp"
+        ],
+        "HEIC": [
+            ".heic"
+        ],
+        "SVG": [
+            ".svg"
+        ]
+    },
+    "Videos": {
+        "MP4": [
+            ".mp4"
+        ],
+        "MOV": [
+            ".mov"
+        ],
+        "AVI": [
+            ".avi"
+        ],
+        "MKV": [
+            ".mkv"
+        ],
+        "WMV": [
+            ".wmv"
+        ],
+        "WEBM": [
+            ".webm"
+        ],
+        "M4V": [
+            ".m4v"
+        ],
+        "MPEG": [
+            ".mpeg",
+            ".mpg"
+        ]
+    },
+    "Audio": {
+        "MP3": [
+            ".mp3"
+        ],
+        "WAV": [
+            ".wav"
+        ],
+        "AAC": [
+            ".aac"
+        ],
+        "FLAC": [
+            ".flac"
+        ],
+        "M4A": [
+            ".m4a"
+        ],
+        "WMA": [
+            ".wma"
+        ]
+    },
+    "Text / Data": {
+        "TXT": [
+            ".txt"
+        ],
+        "CSV": [
+            ".csv"
+        ],
+        "LOG": [
+            ".log"
+        ],
+        "XML": [
+            ".xml"
+        ],
+        "JSON": [
+            ".json"
+        ],
+        "YAML": [
+            ".yaml",
+            ".yml"
+        ],
+        "INI": [
+            ".ini"
+        ]
+    },
+    "Scripts / Code": {
+        "PY": [
+            ".py"
+        ],
+        "PS1": [
+            ".ps1"
+        ],
+        "BAT": [
+            ".bat"
+        ],
+        "CMD": [
+            ".cmd"
+        ],
+        "SQL": [
+            ".sql"
+        ],
+        "VBS": [
+            ".vbs"
+        ],
+        "JS": [
+            ".js"
+        ],
+        "HTML": [
+            ".html"
+        ],
+        "CSS": [
+            ".css"
+        ],
+        "CS": [
+            ".cs"
+        ],
+        "VB": [
+            ".vb"
+        ]
+    },
+    "Archives": {
+        "ZIP": [
+            ".zip"
+        ],
+        "RAR": [
+            ".rar"
+        ],
+        "7Z": [
+            ".7z"
+        ],
+        "TAR": [
+            ".tar"
+        ],
+        "GZ": [
+            ".gz"
+        ]
+    },
+    "Database": {
+        "MDB": [
+            ".mdb"
+        ],
+        "ACCDB": [
+            ".accdb"
+        ],
+        "DB": [
+            ".db"
+        ],
+        "SQLITE": [
+            ".sqlite"
+        ],
+        "BAK": [
+            ".bak"
+        ]
+    },
+    "GIS / Mapping": {
+        "SHP": [
+            ".shp"
+        ],
+        "KML": [
+            ".kml"
+        ],
+        "KMZ": [
+            ".kmz"
+        ],
+        "GEOJSON": [
+            ".geojson"
+        ]
+    },
+    "Other": {
+        "No Extension": [
+            ""
+        ]
+    }
+}

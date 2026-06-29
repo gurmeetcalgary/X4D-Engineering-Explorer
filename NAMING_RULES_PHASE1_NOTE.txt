@@ -1,0 +1,7 @@
+Naming Rules Phase 1 added.
+- Project-level Naming Rules Manager window.
+- Rules saved in selected project's project.json.
+- Regex named groups extract metadata.
+- Main scan grid includes metadata columns.
+- Revision fallback uses Last Modified Date as YYYYMMDD when filename has no revision.
+- Revision Number to Revision Type lookup included in project variables.

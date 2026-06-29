@@ -1,0 +1,4 @@
+Detached grid selection now syncs to the main window selected_file_path and info panel.
+Main OPEN button can open the file selected in detached grid.
+Double-click in detached grid opens the file directly and updates Recent Files via main window open_file_native().
+Detached grid is now non-modal so the main window remains usable.

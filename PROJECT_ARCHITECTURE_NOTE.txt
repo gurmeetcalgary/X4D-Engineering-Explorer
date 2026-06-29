@@ -1,0 +1,1 @@
+Adds project-specific architecture. Folder Set is shown as Repository. Projects store repositories, saved searches, naming rules, variables, overrides, and snapshots under projects/<Project Name>/.
